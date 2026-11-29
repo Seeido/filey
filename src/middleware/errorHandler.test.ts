@@ -5,8 +5,17 @@ import { AppError } from "../lib/errors.js";
 import { z } from "zod";
 import { errorHandler } from "./errorHandler.js";
 
+let capturedErr: unknown;
+
 const testApp = express();
 testApp.use(express.json());
+
+testApp.use((_req, res, next) => {
+  res.on("finish", () => {
+    capturedErr = res.err;
+  });
+  next();
+});
 
 testApp.get("/app-error", () => {
   throw new AppError("conflict", "Email is already in use");
@@ -43,10 +52,11 @@ describe("errorHandler", () => {
     expect(res.status).toBe(400);
   });
 
-  it("returns 500 and doesn't expose error details", async () => {
+  it("returns 500, doesn't expose error details, and sets res.err", async () => {
     const res = await request(testApp).get("/unknown-error");
     expect(res.status).toBe(500);
     expect(res.body).toStrictEqual({ error: "Internal Server Error" });
     expect(res.text).not.toContain("JUICY_SECRET_STUFF");
+    expect(capturedErr).toBeDefined();
   });
 });
