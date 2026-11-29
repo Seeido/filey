@@ -1,5 +1,6 @@
 import { pino, type DestinationStream, type LevelWithSilent } from "pino";
 import { config } from "../config.js";
+import { serializeError } from "./errorSerializer.js";
 
 export function createLogger(
   level: LevelWithSilent,
@@ -14,6 +15,9 @@ export function createLogger(
         "req.headers.cookie",
         'res.headers["set-cookie"]',
       ],
+      serializers: {
+        err: serializeError,
+      },
     },
     destination,
   );

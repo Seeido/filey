@@ -46,3 +46,18 @@
 - Error handling is a central process living in the outermost layer. Services just throw errors with a kind. This way it's not dependent on HTTP, and a different layer (like CLI) can be easily implemented.
 - Catch only what you can give meaning to. Rethrow everything else, since swallowing errors hides bugs.
 - Rely on pino-http to include the error in the summary line (res.err = err) instead of logging manually, since that'd create two logs for no reason, one without context.
+
+## 16-29 Nov 2026: User registration, Error serialization
+
+- Since the walking skeleton is API first (no frontend yet, tetsing with Bruno), I'll send and receive credentials in a JSON body for now.
+- The citext extension in Postgres must be enabled manually. I did it at the top of the first migration that needs it.
+- Policy rules are validated in the app layer as they can change. Data integrity rules are what's validated in the DB.
+- Normalizing Unicode input for registration is a must, as the same character can be encoded in different ways.
+- I set `onConflictDoNothing` on the email column when creating a new user plus `returning`. This way it's clear an empty result means the email is taken. While anything Drizzle throws is unexpected and goes to the error handler.
+- Sensitive fields from DB operations should be excluded at the query level for a safer approach.
+- Use an error serializer in the logger to sanitize DB errors thrown by Drizzle, as they can contain sensitive data.
+- Error serializers have to be set for pino-http even if already set in pino as pino-http's child loggers override the serializers with their own default.
+- Setting an error serializer for pino replaces its default behavior completely while pino-http calls it with the output of pino's standard serializer, with the original error available on `.raw`.
+- Drizzle errors are logged with only the error types, codes, query text and stack frames. Both error messages and the Postgres `detail` are dropped, since they can contain the values being inserted (email, password hash). The Postgres message is the only real loss for debugging, its code stands in for it.
+- Drizzle records the migrations it already ran in the database, so manual changes to the DB can't be fixed by just running the migration again, unless its record is removed from Drizzle's migrations table/record (only works for the latest one) or the whole DB is reset.
+- Mocking works on the entire imported module and changes its behavior for every file that imports it within the same test file. And since every import of the module now returns the mock, you need `importOriginal` to get the real implementation (e.g. as the mocked function's default behavior). To change a function's behavior per test, it has to be a `vi.fn()`.
