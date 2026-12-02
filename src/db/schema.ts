@@ -26,7 +26,7 @@ export const users = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
     email: citext("email").notNull().unique(),
-    hashedPassword: text("hashed_password").notNull(),
+    passwordHash: text("password_hash").notNull(),
   },
   (table) => [
     check("email_length_check", sql`char_length(${table.email}) < 255`),

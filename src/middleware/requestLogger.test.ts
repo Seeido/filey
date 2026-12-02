@@ -43,7 +43,7 @@ describe("requestLogger", () => {
     testApp.use(createRequestLogger(createLogger("info", stream)));
     testApp.get("/error", (_req, res) => {
       res.err = new DrizzleQueryError(
-        'insert into "users" ("email", "hashed_password") values ($1, $2)',
+        'insert into "users" ("email", "password_hash") values ($1, $2)',
         [PLANTED_EMAIL, PLANTED_HASH],
         new PostgresError({
           message:

@@ -17,9 +17,9 @@ export async function registerUser(input: RegisterInput) {
   const normalizedEmail = normalizeEmail(parsedInput.email);
   const normalizedPassword = normalizePassword(parsedInput.password);
 
-  const hashedPassword = await hashPassword(normalizedPassword);
+  const passwordHash = await hashPassword(normalizedPassword);
 
-  const newUser = await createUserIfEmailFree(normalizedEmail, hashedPassword);
+  const newUser = await createUserIfEmailFree(normalizedEmail, passwordHash);
   if (!newUser) {
     throw new AppError("conflict", "Email already in-use");
   }

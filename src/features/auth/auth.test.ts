@@ -43,8 +43,8 @@ describe("POST /auth/register", () => {
 
     const dbEntry = await getUserById(response.body.id);
     expect(dbEntry.id).toBe(response.body.id);
-    expect(dbEntry.hashedPassword).not.toBe(reqBody.password);
-    expect(dbEntry.hashedPassword.startsWith("$argon2id$")).toBe(true);
+    expect(dbEntry.passwordHash).not.toBe(reqBody.password);
+    expect(dbEntry.passwordHash.startsWith("$argon2id$")).toBe(true);
   });
 
   it("rejects invalid request body", async () => {

@@ -3,11 +3,11 @@ import { users } from "../../db/schema.js";
 
 export async function createUserIfEmailFree(
   email: string,
-  hashedPassword: string,
+  passwordHash: string,
 ) {
   const [result] = await db
     .insert(users)
-    .values({ email, hashedPassword })
+    .values({ email, passwordHash })
     .onConflictDoNothing({ target: users.email })
     .returning({
       id: users.id,

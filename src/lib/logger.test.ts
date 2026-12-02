@@ -63,7 +63,7 @@ describe("createLogger()", () => {
     const PLANTED_HASH = "argon2id$hashbruh";
     logger.error(
       new DrizzleQueryError(
-        'insert into "users" ("email", "hashed_password") values ($1, $2)',
+        'insert into "users" ("email", "password_hash") values ($1, $2)',
         [PLANTED_EMAIL, PLANTED_HASH],
         new PostgresError({
           message:
