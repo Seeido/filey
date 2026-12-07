@@ -61,3 +61,13 @@
 - Drizzle errors are logged with only the error types, codes, query text and stack frames. Both error messages and the Postgres `detail` are dropped, since they can contain the values being inserted (email, password hash). The Postgres message is the only real loss for debugging, its code stands in for it.
 - Drizzle records the migrations it already ran in the database, so manual changes to the DB can't be fixed by just running the migration again, unless its record is removed from Drizzle's migrations table/record (only works for the latest one) or the whole DB is reset.
 - Mocking works on the entire imported module and changes its behavior for every file that imports it within the same test file. And since every import of the module now returns the mock, you need `importOriginal` to get the real implementation (e.g. as the mocked function's default behavior). To change a function's behavior per test, it has to be a `vi.fn()`.
+
+## 2-3 Dec 2026: Refresh tokens
+
+- Refresh tokens are returned in the JSON response for the walking skeleton but must be sent as httpOnly later...
+- There's currently no hard limit on how long a refresh token family can live for so as long as the user refreshes and not log out, the session can live on forever. Though a refresh token does expire so a user will get logged out after a set period of inactivity.
+- Refresh tokens are first checked for (use || expiry) to (?account for)...
+
+## 2-3 Dec 2026: Access tokens
+
+## 2-3 Dec 2026: User login

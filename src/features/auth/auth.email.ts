@@ -5,6 +5,7 @@ export function normalizeEmail(email: string) {
   return email.normalize();
 }
 
+// Must change the loginSchema if this ever gets update
 export const emailSchema = z
   .string()
   .trim()
