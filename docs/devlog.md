@@ -61,3 +61,10 @@
 - Drizzle errors are logged with only the error types, codes, query text and stack frames. Both error messages and the Postgres `detail` are dropped, since they can contain the values being inserted (email, password hash). The Postgres message is the only real loss for debugging, its code stands in for it.
 - Drizzle records the migrations it already ran in the database, so manual changes to the DB can't be fixed by just running the migration again, unless its record is removed from Drizzle's migrations table/record (only works for the latest one) or the whole DB is reset.
 - Mocking works on the entire imported module and changes its behavior for every file that imports it within the same test file. And since every import of the module now returns the mock, you need `importOriginal` to get the real implementation (e.g. as the mocked function's default behavior). To change a function's behavior per test, it has to be a `vi.fn()`.
+
+## 13-14 Dec 2026: JWT access tokens
+
+- JWTs are signed, not encrypted. Never include sensitive data in the payload.
+- The JWT secret belongs in config with no default since anyone with the secret can forge tokens for any user.
+- The tokens' lifetime period, signing algorithm, and issuer are constants in `auth.tokens.ts`.
+- Specifying the signing algorithm again when verifying protects against algorithm confusion attacks.

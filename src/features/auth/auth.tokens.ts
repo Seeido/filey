@@ -1,0 +1,44 @@
+import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
+import { config } from "../../config.js";
+import { AppError } from "../../lib/errors.js";
+
+export const JWT_EXP = "10m";
+export const JWT_ALGO = "HS256";
+export const JWT_ISS = "filey-api";
+
+export function createAccessToken(userId: string) {
+  const options: SignOptions = {
+    expiresIn: JWT_EXP,
+    algorithm: JWT_ALGO,
+    issuer: JWT_ISS,
+  };
+  const payload: JwtPayload = {
+    sub: userId,
+  };
+  return jwt.sign(payload, config.auth.jwtAccessSecret, options);
+}
+
+// Simple helper because I prefer not to type anything twice
+const unauthorized = () =>
+  new AppError("unauthorized", "Invalid or expired token");
+
+export function verifyAccessToken(token: string) {
+  let payload;
+  try {
+    payload = jwt.verify(token, config.auth.jwtAccessSecret, {
+      algorithms: [JWT_ALGO],
+      issuer: JWT_ISS,
+    });
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      throw unauthorized();
+    }
+    throw error;
+  }
+
+  if (typeof payload !== "object" || typeof payload.sub !== "string") {
+    throw unauthorized();
+  }
+
+  return { userId: payload.sub };
+}

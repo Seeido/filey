@@ -10,10 +10,15 @@ type LoggingConfig = {
   level: LevelWithSilent;
 };
 
+type AuthConfig = {
+  jwtAccessSecret: string;
+};
+
 type Config = {
   api: APIConfig;
   db: DBConfig;
   logging: LoggingConfig;
+  auth: AuthConfig;
 };
 
 function envOrThrow(key: string) {
@@ -62,5 +67,8 @@ export const config: Config = {
   },
   logging: {
     level: parseLoggingLevel(envOrDefault("LOG_LEVEL", "info")),
+  },
+  auth: {
+    jwtAccessSecret: envOrThrow("JWT_ACCESS_SECRET"),
   },
 };
