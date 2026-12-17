@@ -68,3 +68,12 @@
 - The JWT secret belongs in config with no default since anyone with the secret can forge tokens for any user.
 - The tokens' lifetime period, signing algorithm, and issuer are constants in `auth.tokens.ts`.
 - Specifying the signing algorithm again when verifying protects against algorithm confusion attacks.
+
+## 15-17 Dec 2026: Refresh tokens
+
+- A refresh token is just an opaque value: 32 random bytes base64url-encoded into 43 characters.
+- Refresh tokens are stored in DB as hashes just like passwords but it's an SHA-256 fast hash which is secure enough given its high entropy compared to passwords.
+- Store refresh token hashes in a `bytea` column instead of a hex `text` string. It’s half the size (32 bytes vs 64 chars) and avoids hex casing/encoding mismatches. It takes `Buffer` type values.
+- When a column is set as unique in Postgres, it's indexed by default. That's the case for the `token_hash` column.
+- A rotation with reuse detection approach is what I'm going for currently. Using a `family_id` column to keep track of which session a token belongs to so the whole session can be revoked on a token reuse.
+- Every refresh token gets a fresh 7-day TTL, so a session ends after 7 days of inactivity but has no absolute limit while the user keeps refreshing.

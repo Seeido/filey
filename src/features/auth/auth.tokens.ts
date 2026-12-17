@@ -1,10 +1,13 @@
 import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
 import { config } from "../../config.js";
 import { AppError } from "../../lib/errors.js";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 export const JWT_EXP = "10m";
 export const JWT_ALGO = "HS256";
 export const JWT_ISS = "filey-api";
+
+export const REFRESH_TOKEN_TTL_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function createAccessToken(userId: string) {
   const options: SignOptions = {
@@ -41,4 +44,16 @@ export function verifyAccessToken(token: string) {
   }
 
   return { userId: payload.sub };
+}
+
+export function createRefreshToken(familyId?: string) {
+  const token = randomBytes(32).toString("base64url");
+  const newFamilyId = familyId ?? randomUUID();
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_IN_MS);
+
+  return { token, expiresAt, familyId: newFamilyId };
+}
+
+export function hashRefreshToken(token: string): Buffer {
+  return createHash("sha256").update(token).digest();
 }
