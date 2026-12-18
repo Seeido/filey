@@ -10,10 +10,7 @@ import { emailSchema, normalizeEmail } from "./auth.email.js";
 
 export async function registerUser(input: RegisterInput) {
   // Schema trims + lowercases, so parse first then normalize. Lowercasing after normalization can leave it unnormalized
-  const parsedInput = registerSchema.parse({
-    email: input.email,
-    password: input.password,
-  });
+  const parsedInput = registerSchema.parse(input);
   const normalizedEmail = normalizeEmail(parsedInput.email);
   const normalizedPassword = normalizePassword(parsedInput.password);
 

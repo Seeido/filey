@@ -1,6 +1,8 @@
 import * as z from "zod";
 import * as argon2 from "argon2";
 
+export const PASSWORD_MAX_LENGTH = 1000;
+
 export async function hashPassword(password: string) {
   return await argon2.hash(password);
 }
@@ -14,4 +16,6 @@ export const passwordSchema = z
   .string()
   // Zod's min and max count in Unicode code points
   .min(8, { error: "Password must be at least 8 characters" })
-  .max(1000, { error: "Password must be at most 1,000 characters" });
+  .max(PASSWORD_MAX_LENGTH, {
+    error: `Password must be at most ${PASSWORD_MAX_LENGTH.toLocaleString("en-US")} characters`,
+  });
