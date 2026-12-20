@@ -53,7 +53,7 @@ function expectUnauthorized(fn: () => unknown) {
 describe("Create and verify JWT access tokens", () => {
   it("returns object containing user id when used correctly", () => {
     const userId = "123456";
-    const token = createAccessToken(userId);
+    const { token } = createAccessToken(userId);
     const result = verifyAccessToken(token);
     expect(result.userId).toBe(userId);
   });
@@ -96,8 +96,8 @@ describe("Create and verify JWT access tokens", () => {
   });
 
   it("throws on a tampered access token", () => {
-    const tokenA = createAccessToken("123456");
-    const tokenB = createAccessToken("654321");
+    const tokenA = createAccessToken("123456").token;
+    const tokenB = createAccessToken("654321").token;
     const arrTokenA = tokenA.split(".");
     const arrTokenB = tokenB.split(".");
 

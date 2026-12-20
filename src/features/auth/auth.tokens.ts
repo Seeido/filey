@@ -3,7 +3,7 @@ import { config } from "../../config.js";
 import { AppError } from "../../lib/errors.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-export const JWT_EXP = "10m";
+export const JWT_EXP = 600; // seconds
 export const JWT_ALGO = "HS256";
 export const JWT_ISS = "filey-api";
 
@@ -18,7 +18,8 @@ export function createAccessToken(userId: string) {
   const payload: JwtPayload = {
     sub: userId,
   };
-  return jwt.sign(payload, config.auth.jwtAccessSecret, options);
+  const token = jwt.sign(payload, config.auth.jwtAccessSecret, options);
+  return { token, expiresIn: JWT_EXP };
 }
 
 // Simple helper because I prefer not to type anything twice
