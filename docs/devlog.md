@@ -77,3 +77,10 @@
 - When a column is set as unique in Postgres, it's indexed by default. That's the case for the `token_hash` column.
 - A rotation with reuse detection approach is what I'm going for currently. Using a `family_id` column to keep track of which session a token belongs to so the whole session can be revoked on a token reuse.
 - Every refresh token gets a fresh 7-day TTL, so a session ends after 7 days of inactivity but has no absolute limit while the user keeps refreshing.
+
+## 21 Dec 2026: User login
+
+- Passwords should never be validated against the password policy at login to avoid locking out pre-existing users on policy changes. Though I still check the max length to protect against DoS attacks.
+- Always run `verifyPassword` against a dummy hash when the email doesn't exist (to keep response time identical) and return the same error message either way. This keeps login from being used to check which emails are registered.
+- It's always a good idea to narrow input types as much as possible.
+- Include `tokenType` in token response so client knows how to send the access token (in the `Authorization: Bearer ...` header).
